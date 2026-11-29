@@ -133,19 +133,6 @@ EOF
 fi
 
 # ============================================================
-# AC POWER PROFILE SWITCHING
-# ============================================================
-# udev runs as root, so the user services are started via --machine.
-POWER_RULE=/etc/udev/rules.d/99-power.rules
-sudo tee "$POWER_RULE" >/dev/null <<EOF
-# Written by hyprland.sh: start the user's acpoweron/acpoweroff services
-# (~/.config/systemd/user/) when the charger is plugged in or pulled.
-SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="1", RUN+="/usr/bin/systemctl --no-block --machine=$USERNAME@.host --user start acpoweron.service"
-SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="0", RUN+="/usr/bin/systemctl --no-block --machine=$USERNAME@.host --user start acpoweroff.service"
-EOF
-sudo udevadm control --reload
-
-# ============================================================
 # GTK4 dGPU LAUNCH STALL
 # ============================================================
 # GTK's Vulkan renderer enumerates every GPU at startup, waking the suspended

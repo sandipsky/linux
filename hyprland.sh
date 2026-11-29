@@ -371,6 +371,13 @@ EOF
         SDDM_X11_ARGS="-nolisten tcp"
     fi
 
+    # sddm/Xsetup blanks the kernel console's framebuffer, which keeps the
+    # firmware's vendor logo after a quiet boot; without it the logo flashes
+    # again between the greeter and Hyprland. SDDM runs it once the greeter's X
+    # server is up, so the logo still shows during boot.
+    SDDM_XSETUP=/etc/sddm/Xsetup
+    sudo install -Dm755 "$REPO_DIR/sddm/Xsetup" "$SDDM_XSETUP"
+
     # The greeter theme (sddm/shelly): the Sign-in step of Shelly's lock screen,
     # with a session menu at the bottom right when there is more than one
     # session. Qt 6 QML (QtQuick.Effects, from qt6-declarative, which sddm pulls
@@ -393,6 +400,7 @@ Current=shelly
 
 [X11]
 ServerArguments=$SDDM_X11_ARGS
+DisplayCommand=$SDDM_XSETUP
 EOF
 
     # The greeter can't read ~/.face inside a 0700 home.

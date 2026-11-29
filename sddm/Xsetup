@@ -1,0 +1,15 @@
+#!/bin/sh
+# SDDM's display setup script, installed by hyprland.sh as /etc/sddm/Xsetup
+# (DisplayCommand in /etc/sddm.conf.d/zz-hyprland.conf). SDDM runs it as root
+# once the greeter's X server is up.
+#
+# A quiet boot never draws on the kernel console, so its framebuffer still
+# holds the firmware's vendor logo, and the kernel puts that framebuffer back
+# on screen whenever no display server holds it: after login until Hyprland's
+# first frame, at logout, at shutdown. Blank it here, where X already shows its
+# own copy, so the logo is there during boot and gone afterwards.
+for fb in /dev/fb[0-9]*; do
+    # cat stops with "No space left on device" at the end of the framebuffer.
+    [ -c "$fb" ] && cat /dev/zero > "$fb" 2>/dev/null
+done
+exit 0

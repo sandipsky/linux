@@ -25,14 +25,6 @@ if [[ ! -d "$REPO_DIR/config/hypr" || ! -f "$REPO_DIR/icons/folder/index.theme" 
     exit 1
 fi
 
-# The prebuilt Shelly release, written by ./package.sh in the shelly repo.
-SHELLY_TARBALLS=("$REPO_DIR"/shelly-*.tar.gz)
-if [[ ${#SHELLY_TARBALLS[@]} -ne 1 || ! -f "${SHELLY_TARBALLS[0]}" ]]; then
-    echo "Expected exactly one shelly-*.tar.gz next to the script ($REPO_DIR). Build it in the shelly repo with: ./package.sh, then copy dist/shelly-*.tar.gz here"
-    exit 1
-fi
-SHELLY_TARBALL="${SHELLY_TARBALLS[0]}"
-
 # ============================================================
 # PROMPTS
 # ============================================================
@@ -53,9 +45,11 @@ trap 'kill "$SUDO_KEEPALIVE" 2>/dev/null' EXIT
 # qt5-wayland and qt6-wayland let Qt apps honour QT_QPA_PLATFORM=wayland from
 # config/uwsm/env; qt6-5compat carries the Qt 5 leftovers (GraphicalEffects)
 # that older QML, SDDM themes included, imports. upower is for the battery
-# widget of Shelly, which the SHELLY step below installs. Shelly is no polkit
-# agent: polkit-gnome is, started from config/hypr/conf/autostart.lua.
+# widget of Shelly, which the SHELLY step below clones with git and installs.
+# Shelly is no polkit agent: polkit-gnome is, started from
+# config/hypr/conf/autostart.lua.
 sudo pacman -S --noconfirm --needed \
+    git \
     hyprland \
     hyprpicker \
     xdg-desktop-portal-hyprland \
@@ -88,13 +82,13 @@ sudo pacman -S --noconfirm --needed \
 # SHELLY
 # ============================================================
 # The bar, launcher, lock screen, notifications, clipboard, idle, night light
-# and wallpaper in one. It is in no package repository: the tarball next to
-# this script carries a prebuilt release and its own install.sh, which
-# installs the libraries the binary links against with pacman, refuses to go
-# on if one of them is missing, and copies the release into /usr/local. With
-# stdin not a terminal it passes --noconfirm to pacman itself.
+# and wallpaper in one. It is in no package repository: this builds the tip of
+# its main branch, cloned without history. Its own install.sh installs the
+# build dependencies with pacman, compiles a release build inside the clone
+# and copies it into /usr/local. With stdin not a terminal it passes
+# --noconfirm to pacman itself.
 SHELLY_DIR=$(mktemp -d)
-tar -xzf "$SHELLY_TARBALL" -C "$SHELLY_DIR" --strip-components=1
+git clone --depth 1 --branch main https://github.com/sandipsky/shelly "$SHELLY_DIR"
 "$SHELLY_DIR/install.sh" </dev/null
 rm -rf "${SHELLY_DIR:?}"
 

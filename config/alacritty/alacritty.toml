@@ -67,16 +67,46 @@ action = "Paste"
 key = "V"
 mods = "Control"
 
+# Ctrl+Shift+C copies as it always did. The script then takes the copy over,
+# or the next right click would mistake it for its own and not paste.
+[[keyboard.bindings]]
+key = "C"
+mods = "Control|Shift"
+action = "Copy"
+
+[[keyboard.bindings]]
+key = "C"
+mods = "Control|Shift"
+command = { program = "sh", args = ["-c", "exec sh ~/.config/alacritty/copy-or-paste.sh copied"] }
+
+# Ctrl+Backspace deletes the word before the cursor: it sends Ctrl+W, where
+# Alacritty would otherwise send Ctrl+H, a plain backspace to the shell.
+[[keyboard.bindings]]
+key = "Backspace"
+mods = "Control"
+chars = "\u0017"
+
 [scrolling]
 history = 10000
 multiplier = 3
 
 [selection]
-save_to_clipboard = true
+save_to_clipboard = false
+
+# Right click copies the highlighted text, and pastes when nothing is
+# highlighted. Alacritty has no action for that, so the click runs these three
+# in order; copy-or-paste.sh explains how the last one decides.
+[[mouse.bindings]]
+mouse = "Right"
+action = "Copy"
 
 [[mouse.bindings]]
-action = "Paste"
 mouse = "Right"
+action = "ClearSelection"
+
+[[mouse.bindings]]
+mouse = "Right"
+command = { program = "sh", args = ["-c", "exec sh ~/.config/alacritty/copy-or-paste.sh"] }
 
 [terminal.shell]
 program = "/usr/bin/zsh" 

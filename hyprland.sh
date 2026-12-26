@@ -241,7 +241,7 @@ for dest in "$APPS_DIR"/*.desktop; do
 done
 
 # ============================================================
-# LAUNCHER ICONS (Terminal, Files, Document Viewer)
+# LAUNCHER ICONS (Terminal, Files, Document Viewer, Lino Office)
 # ============================================================
 # User-level copies (same id, so they outrank the system entries) with the
 # icon by absolute path: no icon theme can shadow it, and a package update
@@ -263,6 +263,22 @@ for entry in "Alacritty|terminal.svg|Terminal" \
     if [[ -n "$name" ]]; then
         sed -i "0,/^Name=/s/^Name=.*/Name=$name/" "$dest"
     fi
+done
+
+# Lino Writer, Sheets and Slides: their launchers are already user-level
+# (the LINO OFFICE step wrote them), so the icon and the name are changed in
+# place. The names lose their "Lino" prefix.
+for entry in "lino-writer|word.svg|Writer" \
+             "lino-sheets|excel.svg|Sheets" \
+             "lino-slides|powerpoint.svg|Slides"; do
+    IFS='|' read -r id icon name <<< "$entry"
+    dest="$APPS_DIR/$id.desktop"
+    if [[ ! -f "$dest" ]]; then
+        echo "WARNING: $dest not found — launcher entry left as is"
+        continue
+    fi
+    sed -i "s|^Icon=.*|Icon=$ICON_DIR/$icon|" "$dest"
+    sed -i "0,/^Name=/s/^Name=.*/Name=$name/" "$dest"
 done
 
 update-desktop-database "$APPS_DIR" 2>/dev/null || true

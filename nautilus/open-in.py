@@ -12,14 +12,18 @@ def launch(argv):
 
 
 class OpenInExtension(GObject.GObject, Nautilus.MenuProvider):
-    def _items(self, paths, folder):
+    def _items(self, kind, paths, folder):
+        # Nautilus keys menu actions by item name, and builds the selection
+        # and the background menu together: with the same names in both, a
+        # click on a selected folder ran the background's action (the parent
+        # folder). So the names carry the menu they belong to.
         items = []
         if shutil.which("code"):
-            item = Nautilus.MenuItem(name="OpenIn::Code", label="Open in Code")
+            item = Nautilus.MenuItem(name=f"OpenIn::{kind}Code", label="Open in Code")
             item.connect("activate", lambda *_: launch(["code", *paths]))
             items.append(item)
         if folder and shutil.which("alacritty"):
-            item = Nautilus.MenuItem(name="OpenIn::Terminal", label="Open in Terminal")
+            item = Nautilus.MenuItem(name=f"OpenIn::{kind}Terminal", label="Open in Terminal")
             item.connect("activate", lambda *_: launch(["alacritty", "--working-directory", folder]))
             items.append(item)
         return items
@@ -30,8 +34,8 @@ class OpenInExtension(GObject.GObject, Nautilus.MenuProvider):
         if not paths or None in paths:
             return []
         folder = paths[0] if len(files) == 1 and files[0].is_directory() else None
-        return self._items(paths, folder)
+        return self._items("Selection", paths, folder)
 
     def get_background_items(self, current_folder):
         path = current_folder.get_location().get_path()
-        return self._items([path], path) if path else []
+        return self._items("Background", [path], path) if path else []

@@ -1,0 +1,10 @@
+# What this Lino Office app remembers between runs. Written by the app.
+
+recent = []
+
+[window]
+width = 1920.0
+height = 1080.0
+maximized = true
+
+[panes]

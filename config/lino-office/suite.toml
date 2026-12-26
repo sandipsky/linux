@@ -1,0 +1,15 @@
+# Lino Office settings, shared by the three apps. Written by Options.
+
+[interface]
+font = "system"
+scale = 125
+ribbon = "full"
+theme = "dark"
+
+[document]
+zoom = 125
+
+[save]
+autosave = false
+autorecover_minutes = 10
+folder = ""

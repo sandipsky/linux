@@ -20,8 +20,8 @@ USERNAME=$(id -un)
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APPS_DIR="$HOME/.local/share/applications"
 
-if [[ ! -d "$REPO_DIR/config/hypr" || ! -f "$REPO_DIR/icons/folder/index.theme" || ! -d "$REPO_DIR/fonts/microsoft" || ! -f "$REPO_DIR/nautilus/folder-preview" || ! -f "$REPO_DIR/sddm/shelly/Main.qml" ]]; then
-    echo "config/, icons/, fonts/, nautilus/ and sddm/ not found next to the script ($REPO_DIR). Run it from a full clone of the repo."
+if [[ ! -d "$REPO_DIR/config/hypr" || ! -f "$REPO_DIR/icons/folder/index.theme" || ! -d "$REPO_DIR/fonts/microsoft" || ! -f "$REPO_DIR/nautilus/folder-preview" || ! -f "$REPO_DIR/sddm/shelly/Main.qml" ]] || ! compgen -G "$REPO_DIR/apps/lino-office-*-$(uname -m).tar.gz" >/dev/null; then
+    echo "config/, icons/, fonts/, nautilus/, sddm/ and apps/ not found next to the script ($REPO_DIR). Run it from a full clone of the repo."
     exit 1
 fi
 
@@ -91,6 +91,33 @@ SHELLY_DIR=$(mktemp -d)
 git clone --depth 1 --branch main https://github.com/sandipsky/shelly "$SHELLY_DIR"
 "$SHELLY_DIR/install.sh" </dev/null
 rm -rf "${SHELLY_DIR:?}"
+
+# ============================================================
+# LINO OFFICE (apps/)
+# ============================================================
+# Lino Writer, Sheets and Slides, from the tarball that package.sh of
+# https://github.com/sandipsky/lino-office makes: the three programs already
+# built, their launchers and icons, and an install.sh that copies them under
+# ~/.local and makes them the default for .docx, .xlsx and .pptx. Nothing is
+# compiled here. The newest tarball wins if apps/ holds more than one.
+# The packages are what the programs open at run time and Hyprland's own
+# packages do not all bring: the keyboard and Wayland libraries, Vulkan,
+# fontconfig, update-desktop-database, the GTK portal for the file and print
+# dialogs (the Hyprland portal has neither) and a word list for Spelling.
+# Their settings come from config/lino-office in the CONFIG step.
+sudo pacman -S --noconfirm --needed \
+    libxkbcommon \
+    wayland \
+    vulkan-icd-loader \
+    fontconfig \
+    desktop-file-utils \
+    xdg-desktop-portal-gtk \
+    words
+LINO_TARBALL=$(ls -t "$REPO_DIR"/apps/lino-office-*-"$(uname -m)".tar.gz | head -n 1)
+LINO_DIR=$(mktemp -d)
+tar -xzf "$LINO_TARBALL" -C "$LINO_DIR"
+"$LINO_DIR"/lino-office-*/install.sh
+rm -rf "${LINO_DIR:?}"
 
 # ============================================================
 # CLAUDE CODE

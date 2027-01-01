@@ -25,6 +25,17 @@ temperature_night = 5525
 [osd]
 position = 'bottom_center'
 
+[power.battery]
+power_profile = 'performance'
+refresh_rate = 144
+screen_off_after = 7200
+suspend_after = 0
+
+[power.plugged_in]
+power_profile = 'power-saver'
+refresh_rate = 60
+screen_off_after = 7200
+
 [wallpaper]
 directory = '~/Pictures/Wallpapers'
 
@@ -40,12 +51,14 @@ text = 'app_name'
 format = '{:%B %d %I:%M %p}'
 
 [widget.cpu]
+value = 'usage'
 visible = true
 
 [widget.launcher]
 display = 'both'
 
 [widget.ram]
+value = 'used'
 visible = true
 
 [widget.weather]

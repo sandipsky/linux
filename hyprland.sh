@@ -20,7 +20,7 @@ USERNAME=$(id -un)
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APPS_DIR="$HOME/.local/share/applications"
 
-if [[ ! -d "$REPO_DIR/config/hypr" || ! -f "$REPO_DIR/icons/folder/index.theme" || ! -d "$REPO_DIR/fonts/microsoft" || ! -f "$REPO_DIR/nautilus/folder-preview" || ! -f "$REPO_DIR/sddm/shelly/Main.qml" ]] || ! compgen -G "$REPO_DIR/apps/lino-office-*-$(uname -m).tar.gz" >/dev/null; then
+if [[ ! -d "$REPO_DIR/config/hypr" || ! -f "$REPO_DIR/icons/folder/index.theme" || ! -d "$REPO_DIR/fonts/microsoft" || ! -f "$REPO_DIR/nautilus/folder-preview" || ! -f "$REPO_DIR/sddm/shelly/Main.qml" ]] || ! compgen -G "$REPO_DIR/apps/lino-office-*-$(uname -m).tar.gz" >/dev/null || ! compgen -G "$REPO_DIR/apps/lino-ps-*-$(uname -m).tar.gz" >/dev/null; then
     echo "config/, icons/, fonts/, nautilus/, sddm/ and apps/ not found next to the script ($REPO_DIR). Run it from a full clone of the repo."
     exit 1
 fi
@@ -118,6 +118,21 @@ LINO_DIR=$(mktemp -d)
 tar -xzf "$LINO_TARBALL" -C "$LINO_DIR"
 "$LINO_DIR"/lino-office-*/install.sh
 rm -rf "${LINO_DIR:?}"
+
+# ============================================================
+# LINO PS (apps/)
+# ============================================================
+# The image editor, from the tarball that package.sh of
+# https://github.com/sandipsky/lino-ps makes: the program already built, its
+# launcher and icon, and an install.sh that copies them under ~/.local and
+# makes it the default for .psd. Nothing is compiled here. The newest tarball
+# wins if apps/ holds more than one. What it opens at run time is what the
+# LINO OFFICE step installed (it reads no word list).
+LINO_PS_TARBALL=$(ls -t "$REPO_DIR"/apps/lino-ps-*-"$(uname -m)".tar.gz | head -n 1)
+LINO_PS_DIR=$(mktemp -d)
+tar -xzf "$LINO_PS_TARBALL" -C "$LINO_PS_DIR"
+"$LINO_PS_DIR"/lino-ps-*/install.sh
+rm -rf "${LINO_PS_DIR:?}"
 
 # ============================================================
 # CLAUDE CODE
@@ -241,7 +256,7 @@ for dest in "$APPS_DIR"/*.desktop; do
 done
 
 # ============================================================
-# LAUNCHER ICONS (Terminal, Files, Document Viewer, Lino Office)
+# LAUNCHER ICONS (Terminal, Files, Document Viewer, Lino Office, Lino PS)
 # ============================================================
 # User-level copies (same id, so they outrank the system entries) with the
 # icon by absolute path: no icon theme can shadow it, and a package update
@@ -265,12 +280,14 @@ for entry in "Alacritty|terminal.svg|Terminal" \
     fi
 done
 
-# Lino Writer, Sheets and Slides: their launchers are already user-level
-# (the LINO OFFICE step wrote them), so the icon and the name are changed in
-# place. The names lose their "Lino" prefix.
+# Lino Writer, Sheets and Slides, and Lino PS: their launchers are already
+# user-level (the LINO OFFICE and LINO PS steps wrote them), so the icon and
+# the name are changed in place. The office names lose their "Lino" prefix,
+# and Lino PS is named Photoshop.
 for entry in "lino-writer|word.svg|Writer" \
              "lino-sheets|excel.svg|Sheets" \
-             "lino-slides|powerpoint.svg|Slides"; do
+             "lino-slides|powerpoint.svg|Slides" \
+             "lino-ps|photoshop.svg|Photoshop"; do
     IFS='|' read -r id icon name <<< "$entry"
     dest="$APPS_DIR/$id.desktop"
     if [[ ! -f "$dest" ]]; then

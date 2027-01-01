@@ -282,11 +282,11 @@ done
 
 # Lino Writer, Sheets and Slides, and Lino PS: their launchers are already
 # user-level (the LINO OFFICE and LINO PS steps wrote them), so the icon and
-# the name are changed in place. The office names lose their "Lino" prefix,
-# and Lino PS is named Photoshop.
-for entry in "lino-writer|word.svg|Writer" \
-             "lino-sheets|excel.svg|Sheets" \
-             "lino-slides|powerpoint.svg|Slides" \
+# the name are changed in place. Writer, Sheets and Slides are named Word,
+# Excel and PowerPoint, and Lino PS is named Photoshop.
+for entry in "lino-writer|word.svg|Word" \
+             "lino-sheets|excel.svg|Excel" \
+             "lino-slides|powerpoint.svg|PowerPoint" \
              "lino-ps|photoshop.svg|Photoshop"; do
     IFS='|' read -r id icon name <<< "$entry"
     dest="$APPS_DIR/$id.desktop"
